@@ -1,0 +1,85 @@
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background: var(--bs-body-bg);
+    position: sticky;
+    top: 0;
+}
+
+.sidebar .nav-link {
+    color: var(--bs-body-color);
+    border-radius: .5rem;
+    margin-bottom: .25rem;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: rgba(13, 110, 253, .12);
+    color: var(--bs-primary);
+}
+
+.logo {
+    width: 36px;
+    height: 36px;
+    background: rgba(13, 110, 253, .15);
+}
+
+.auth-card {
+    max-width: 420px;
+    width: 100%;
+}
+
+.gradient-card {
+    background: linear-gradient(135deg, rgba(13, 110, 253, .18), rgba(25, 135, 84, .12));
+}
+
+.icon-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+}
+
+.comment-thread {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.comment-item {
+    padding-bottom: .75rem;
+    border-bottom: 1px solid rgba(108, 117, 125, .2);
+}
+
+.comment-item:last-child {
+    border-bottom: 0;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: fixed;
+        z-index: 1040;
+        transform: translateX(-100%);
+        transition: transform .2s ease-out;
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+}
+
+
