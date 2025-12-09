@@ -38,8 +38,8 @@ class Reclamation
         return $stmt->fetchAll();
     }
     public function allWithCategorie(): array
-{
-    $sql = "SELECT 
+    {
+        $sql = "SELECT 
                 r.id,
                 r.objet,
                 r.description,
@@ -50,28 +50,28 @@ class Reclamation
             LEFT JOIN categories c ON r.categorie_id = c.id
             ORDER BY r.date_soumission DESC";
 
-    $stmt = $this->pdo->prepare($sql);
-    $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
     // Statistiques par statut
-public function getStatusDistribution(): array
-{
-    $stmt = $this->pdo->query('SELECT statut, COUNT(*) AS total FROM reclamations GROUP BY statut');
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+    public function getStatusDistribution(): array
+    {
+        $stmt = $this->pdo->query('SELECT statut, COUNT(*) AS total FROM reclamations GROUP BY statut');
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-// Statistiques par catégorie
-public function getCategoryDistribution(): array
-{
-    $stmt = $this->pdo->query(
-        "SELECT c.nom AS categorie, COUNT(r.id) AS total
+    // Statistiques par catégorie
+    public function getCategoryDistribution(): array
+    {
+        $stmt = $this->pdo->query(
+            "SELECT c.nom AS categorie, COUNT(r.id) AS total
          FROM categories c
          LEFT JOIN reclamations r ON r.categorie_id = c.id
          GROUP BY c.id"
-    );
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+        );
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     public function allFiltered(?string $statut, ?int $categorieId, ?string $dateMin = null, ?string $dateMax = null, ?int $isSeen = null): array
     {
@@ -162,13 +162,13 @@ public function getCategoryDistribution(): array
     public function stats(): array
     {
         $total = $this->pdo->query('SELECT COUNT(*) AS c FROM reclamations')->fetch()['c'] ?? 0;
-        
+
         // Count specific statuses - ONLY UNSEEN for 'En attente' notification?
         // User said: "affiche selement le nombre de neveau reclamation pas vue"
         // So 'en_attente' key here should represent the NOTIFICATION count.
         // It's maybe better to have a separate key 'notifications' or reuse 'en_attente' but clarify intent.
         // Given existing code uses $catStats['en_attente'], I will piggyback on that but change the query.
-        
+
         $enAttente = $this->pdo->query(
             "SELECT COUNT(*) AS c FROM reclamations WHERE statut = 'En attente' AND is_seen = 0"
         )->fetch()['c'] ?? 0;
@@ -261,6 +261,27 @@ public function getCategoryDistribution(): array
             'overall' => $overall,
         ];
     }
+    public function getUserStats(int $userId): array
+    {
+        // Total
+        $total = $this->pdo->prepare("SELECT COUNT(*) FROM reclamations WHERE user_id = ?");
+        $total->execute([$userId]);
+        $totalCount = $total->fetchColumn();
+
+        // En cours
+        $active = $this->pdo->prepare("SELECT COUNT(*) FROM reclamations WHERE user_id = ? AND statut = 'En cours'");
+        $active->execute([$userId]);
+        $activeCount = $active->fetchColumn();
+
+        // Fermée
+        $closed = $this->pdo->prepare("SELECT COUNT(*) FROM reclamations WHERE user_id = ? AND statut = 'Fermée'");
+        $closed->execute([$userId]);
+        $closedCount = $closed->fetchColumn();
+
+        return [
+            'total' => $totalCount,
+            'en_cours' => $activeCount,
+            'fermee' => $closedCount
+        ];
+    }
 }
-
-

@@ -7,7 +7,8 @@ class ReclamantController extends BaseController
         $user = current_user();
         $reclamModel = new Reclamation();
         $reclamations = $reclamModel->forUser($user['id']);
-        $this->render('dashboard/reclamant', compact('reclamations'));
+        $stats = $reclamModel->getUserStats($user['id']);
+        $this->render('dashboard/reclamant', compact('reclamations', 'stats'));
     }
 
     public function create(): void
@@ -66,5 +67,3 @@ class ReclamantController extends BaseController
         $this->render('reclamations/create', compact('categories', 'errors'));
     }
 }
-
-
