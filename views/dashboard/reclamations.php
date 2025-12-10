@@ -7,15 +7,15 @@
     </div>
 </div>
 
-<!-- Filtres -->
-<div class="mb-5">
-    <form method="get" class="row g-3">
+<!-- Filtres (Encapsulés) -->
+<div class="mb-5 bg-white p-4 rounded-4 shadow-sm">
+    <form method="get" class="row g-3 align-items-end">
         <input type="hidden" name="page" value="reclamations">
         
         <!-- Statut -->
         <div class="col-md-2">
-            <label class="form-label small text-muted fw-bold text-uppercase">Statut</label>
-            <select name="statut" class="form-select border-light shadow-sm text-dark">
+            <label class="form-label small text-muted fw-bold text-uppercase mb-1">Statut</label>
+            <select name="statut" class="form-select bg-light border-0 shadow-none text-dark rounded-3">
                 <option value="">Tous</option>
                 <?php
                 $statuts = ['En attente', 'En cours', 'Acceptée', 'Fermée'];
@@ -27,8 +27,8 @@
 
         <!-- Catégorie -->
         <div class="col-md-3">
-            <label class="form-label small text-muted fw-bold text-uppercase">Catégorie</label>
-            <select name="categorie_id" class="form-select border-light shadow-sm text-dark">
+            <label class="form-label small text-muted fw-bold text-uppercase mb-1">Catégorie</label>
+            <select name="categorie_id" class="form-select bg-light border-0 shadow-none text-dark rounded-3">
                 <option value="">Toutes</option>
                 <?php foreach ($categories as $c): ?>
                     <option value="<?= $c['id'] ?>" <?= ($categorieId == $c['id']) ? 'selected' : '' ?>>
@@ -40,8 +40,8 @@
 
         <!-- Urgence (Nouveau filtre) -->
         <div class="col-md-2">
-            <label class="form-label small text-muted fw-bold text-uppercase">Urgence</label>
-            <select name="priorite" class="form-select border-light shadow-sm text-dark">
+            <label class="form-label small text-muted fw-bold text-uppercase mb-1">Urgence</label>
+            <select name="priorite" class="form-select bg-light border-0 shadow-none text-dark rounded-3">
                 <option value="">Toutes</option>
                 <option value="low" <?= ($priorite === 'low') ? 'selected' : '' ?>>Normale</option>
                 <option value="medium" <?= ($priorite === 'medium') ? 'selected' : '' ?>>Moyenne</option>
@@ -51,17 +51,17 @@
 
         <!-- Dates -->
         <div class="col-md-2">
-            <label class="form-label small text-muted fw-bold text-uppercase">Date Min</label>
-            <input type="date" name="date_min" class="form-control border-light shadow-sm text-dark" value="<?= htmlspecialchars($dateMin ?? '') ?>">
+            <label class="form-label small text-muted fw-bold text-uppercase mb-1">Date Min</label>
+            <input type="date" name="date_min" class="form-control bg-light border-0 shadow-none text-dark rounded-3" value="<?= htmlspecialchars($dateMin ?? '') ?>">
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-muted fw-bold text-uppercase">Date Max</label>
-            <input type="date" name="date_max" class="form-control border-light shadow-sm text-dark" value="<?= htmlspecialchars($dateMax ?? '') ?>">
+            <label class="form-label small text-muted fw-bold text-uppercase mb-1">Date Max</label>
+            <input type="date" name="date_max" class="form-control bg-light border-0 shadow-none text-dark rounded-3" value="<?= htmlspecialchars($dateMax ?? '') ?>">
         </div>
 
         <!-- Bouton Appliquer -->
-        <div class="col-md-1 d-flex align-items-end">
-            <button type="submit" class="btn btn-primary w-100 shadow-sm" style="background-color: var(--reclam-blue); border:none;">
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100 rounded-3 shadow-none fw-bold" style="background-color: var(--reclam-blue); border:none; height: 38px;">
                 <i class="fa fa-filter"></i>
             </button>
         </div>
@@ -160,12 +160,12 @@
                             <?= date('d M Y', strtotime($r['date_soumission'])) ?>
                         </td>
 
-                        <!-- Action -->
                         <td class="text-end">
-                            <a href="<?= BASE_URL ?>index.php?page=reclamation_detail&id=<?= $r['id'] ?>" 
-                               class="btn btn-sm btn-primary rounded text-white shadow-sm"
-                               style="background-color: var(--reclam-blue); border:none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-chevron-right" style="font-size: 0.8rem;"></i>
+                            <a href="<?= BASE_URL ?>../public/imprimer_rapport.php?id=<?= $r['id'] ?>" target="_blank"
+                               class="btn btn-sm btn-primary rounded-circle shadow-sm text-white"
+                               title="Imprimer le rapport"
+                               style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; background-color: var(--reclam-blue); border:none;">
+                                <i class="fa-solid fa-print"></i>
                             </a>
                         </td>
                     </tr>

@@ -65,12 +65,6 @@ if (in_array($currentPage, ['discussions', 'reclamation_detail'])) {
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a href="<?= BASE_URL ?>index.php?page=discussions" class="nav-link <?= ($activeMenu === 'discussions') ? 'active' : '' ?>">
-                                    <i class="fa-regular fa-comments"></i>
-                                    <span>Discussions</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
                                 <a href="<?= BASE_URL ?>index.php?page=historique" class="nav-link <?= ($activeMenu === 'historique') ? 'active' : '' ?>">
                                     <i class="fa-solid fa-clock-rotate-left"></i>
                                     <span>Historique</span>
@@ -83,12 +77,6 @@ if (in_array($currentPage, ['discussions', 'reclamation_detail'])) {
                                 <a href="<?= BASE_URL ?>index.php?page=reclamations" class="nav-link <?= ($activeMenu === 'reclamations') ? 'active' : '' ?>">
                                     <i class="fa-solid fa-inbox"></i>
                                     <span>Réclamations</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?= BASE_URL ?>index.php?page=discussions" class="nav-link <?= ($activeMenu === 'discussions') ? 'active' : '' ?>">
-                                    <i class="fa-regular fa-comments"></i>
-                                    <span>Discussions</span>
                                 </a>
                             </li>
                         <?php endif; ?>

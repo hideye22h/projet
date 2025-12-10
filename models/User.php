@@ -58,6 +58,20 @@ class User
         ]);
     }
 
+    public function update(int $id, array $data): bool
+    {
+        // If password is provided, update it, otherwise keep old
+        if (!empty($data['mot_de_passe'])) {
+            $sql = 'UPDATE users SET nom = ?, email = ?, role = ?, mot_de_passe = ? WHERE id = ?';
+            $params = [$data['nom'], $data['email'], $data['role'], $data['mot_de_passe'], $id];
+        } else {
+            $sql = 'UPDATE users SET nom = ?, email = ?, role = ? WHERE id = ?';
+            $params = [$data['nom'], $data['email'], $data['role'], $id];
+        }
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute($params);
+    }
+
     public function delete(int $id): bool
     {
         $stmt = $this->pdo->prepare('DELETE FROM users WHERE id = ?');
@@ -68,6 +82,28 @@ class User
         $stmt = $this->pdo->prepare('SELECT * FROM users WHERE role = ?');
         $stmt->execute([$role]);
         return $stmt->fetchAll();
+    }
+    public function statsForDashboard(): array
+    {
+        $total = $this->pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+
+        $roles = $this->pdo->query('SELECT role, COUNT(*) as count FROM users GROUP BY role')->fetchAll(PDO::FETCH_KEY_PAIR);
+
+        // Weekly registrations (last 7 days)
+        $start = (new DateTime())->modify('-6 days')->format('Y-m-d');
+        $weekly = $this->pdo->query(
+            "SELECT DATE(created_at) as date, COUNT(*) as count 
+             FROM users 
+             WHERE created_at >= '$start 00:00:00' 
+             GROUP BY DATE(created_at) 
+             ORDER BY date ASC"
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+
+        return [
+            'total' => $total,
+            'roles' => $roles,
+            'weekly' => $weekly
+        ];
     }
 }
 

@@ -25,6 +25,11 @@ class Categorie
         $stmt = $this->pdo->prepare('DELETE FROM categories WHERE id = ?');
         return $stmt->execute([$id]);
     }
+
+    public function count(): int
+    {
+        return (int)$this->pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
+    }
 }
 
 

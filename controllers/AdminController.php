@@ -5,8 +5,15 @@ class AdminController extends BaseController
     public function dashboard(): void
     {
         $reclamModel = new Reclamation();
+        $userModel = new User();
+        $catModel = new Categorie();
+        
         $stats = $reclamModel->stats();
-        $this->render('dashboard/admin', compact('stats'));
+        $userStats = $userModel->statsForDashboard();
+        $totalCategories = $catModel->count();
+        $statusDist = $reclamModel->getStatusDistribution();
+
+        $this->render('dashboard/admin', compact('stats', 'userStats', 'totalCategories', 'statusDist'));
     }
 
     public function users(): void
@@ -19,20 +26,38 @@ class AdminController extends BaseController
                 $userModel->delete((int)$_POST['delete_id']);
                 $message = 'Utilisateur supprimé.';
             } else {
+                // Create or Update
+                $id = !empty($_POST['id']) ? (int)$_POST['id'] : null;
                 $nom = trim($_POST['nom'] ?? '');
                 $email = trim($_POST['email'] ?? '');
                 $role = $_POST['role'] ?? 'reclamant';
                 $password = $_POST['password'] ?? '';
-                if ($nom && $email && $password) {
-                    $userModel->create([
-                        'nom' => $nom,
-                        'email' => $email,
-                        'role' => $role,
-                        'mot_de_passe' => hash('sha256', $password),
-                    ]);
-                    $message = 'Utilisateur créé.';
+                
+                if ($nom && $email) {
+                    $hash = $password ? hash('sha256', $password) : null;
+                    
+                    if ($id) {
+                        // Update
+                        $data = ['nom' => $nom, 'email' => $email, 'role' => $role];
+                        if ($hash) $data['mot_de_passe'] = $hash;
+                        $userModel->update($id, $data);
+                        $message = 'Utilisateur modifié.';
+                    } else {
+                        // Create
+                        if ($password) {
+                            $userModel->create([
+                                'nom' => $nom,
+                                'email' => $email,
+                                'role' => $role,
+                                'mot_de_passe' => $hash,
+                            ]);
+                            $message = 'Utilisateur créé.';
+                        } else {
+                            $message = 'Mot de passe requis pour la création.';
+                        }
+                    }
                 } else {
-                    $message = 'Tous les champs sont obligatoires pour la création.';
+                    $message = 'Nom et Email obligatoires.';
                 }
             }
         }
