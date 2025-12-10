@@ -1,15 +1,14 @@
 <?php $pageTitle = 'Nouvelle réclamation'; ?>
 
+<div style="background: var(--reclam-blue); color: white; padding: 20px; border-radius: 10px; display:flex; align-items:center; justify-content: space-between; margin-bottom:30px;">
+    <div style="display:flex; align-items:center; gap:15px;">
+        <h1 style="margin:0;">🐾 Soumettre une réclamation</h1>
+    </div>
+</div>
+
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8 col-xl-7">
-
-        <div class="text-center mb-4 d-flex justify-content-center align-items-center gap-3">
-            <div class="bg-white p-2 rounded-circle shadow-sm d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                <i class="fa-solid fa-pen-to-square text-primary fs-4"></i>
-            </div>
-            <h1 class="h3 fw-bold text-dark mb-0">Soumettre une réclamation</h1>
-        </div>
-        <p class="text-center text-muted mb-4">Nous sommes là pour vous aider. Dites-nous tout.</p>
+<p class="text-center text-muted mb-4">Nous sommes là pour vous aider. Dites-nous tout.</p>
 
         <div class="card hover-card border-0">
             <div class="card-body p-4 p-md-5">

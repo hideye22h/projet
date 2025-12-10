@@ -35,6 +35,12 @@ class User
         return $stmt->execute([$hashed, $id]);
     }
 
+    public function updateAvatar(int $id, string $avatar): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET avatar = ? WHERE id = ?');
+        return $stmt->execute([$avatar, $id]);
+    }
+
     // Admin CRUD
     public function all()
     {
@@ -56,6 +62,12 @@ class User
     {
         $stmt = $this->pdo->prepare('DELETE FROM users WHERE id = ?');
         return $stmt->execute([$id]);
+    }
+    public function findByRole(string $role)
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM users WHERE role = ?');
+        $stmt->execute([$role]);
+        return $stmt->fetchAll();
     }
 }
 

@@ -81,6 +81,7 @@ $pageTitle = 'Dashboard Réclamant';
                         <th>ID</th>
                         <th>Objet</th>
                         <th>Catégorie</th>
+                        <th>Urgence</th>
                         <th>Statut</th>
                         <th>Date</th>
                         <th></th>
@@ -89,7 +90,7 @@ $pageTitle = 'Dashboard Réclamant';
                 <tbody>
                     <?php if (empty($reclamations)): ?>
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">
+                            <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="fa-regular fa-folder-open fa-2x mb-3 d-block"></i>
                                 Aucune réclamation pour le moment.
                             </td>
@@ -114,6 +115,24 @@ $pageTitle = 'Dashboard Réclamant';
                                     <span class="badge bg-light text-dark border">
                                         <?= htmlspecialchars($r['categorie_nom']) ?>
                                     </span>
+                                </td>
+                                <td class="text-center">
+                                    <?php
+                                    $prio = $r['priorite'] ?? 'low';
+                                    $prioColor = match ($prio) {
+                                        'high' => 'text-danger',
+                                        'medium' => 'text-warning',
+                                        'low' => 'text-success',
+                                        default => 'text-secondary'
+                                    };
+                                    $prioTitle = match ($prio) {
+                                        'high' => 'Urgente',
+                                        'medium' => 'Moyenne',
+                                        'low' => 'Normale',
+                                        default => 'Normale'
+                                    };
+                                    ?>
+                                    <i class="fa-solid fa-circle <?= $prioColor ?>" title="<?= $prioTitle ?>" data-bs-toggle="tooltip"></i>
                                 </td>
                                 <td>
                                     <span class="status-badge <?= $badgeClass ?>">

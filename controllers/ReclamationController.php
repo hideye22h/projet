@@ -33,15 +33,30 @@ class ReclamationController extends BaseController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (isset($_POST['message']) && $_POST['message'] !== '') {
                 $commentModel->create($id, $user['id'], $_POST['message']);
-            }
+                
+                // Notification Logic
+                $notifModel = new Notification();
+                // Si c'est l'auteur de la réclamation qui écrit -> Notifier les admins/gestionnaires
+                if ((int)$user['id'] === (int)$reclamation['user_id']) {
+                    $userModel = new User();
+                    $admins = $userModel->findByRole('admin');
+                    $gests = $userModel->findByRole('gestionnaire');
+                    $recipients = array_merge($admins, $gests);
+                    foreach ($recipients as $recipient) {
+                        $notifModel->create($recipient['id'], 'nouveau_message', $id, "Nouveau message sur réclamation #$id");
+                    }
+                } 
+                // Si c'est un admin/gestionnaire qui écrit -> Notifier le demandeur
+                else {
+                    $notifModel->create($reclamation['user_id'], 'nouveau_message', $id, "Nouveau message sur votre réclamation #$id");
+                }
 
             if (isset($_POST['statut']) && in_array(
                 $_POST['statut'],
                 ['En attente', 'En cours', 'Acceptée', 'Fermée'],
                 true
             )) {
-                if (in_array($user['role'], ['gestionnaire', 'admin'], true)) {
-                    $reclamModel->updateStatut($id, $_POST['statut']);
+                $reclamModel->updateStatut($id, $_POST['statut']);
                 }
             }
 

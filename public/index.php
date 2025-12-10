@@ -45,6 +45,27 @@ switch ($page) {
         require_role(['reclamant']);
         (new ReclamantController())->create();
         break;
+    case 'historique':
+        require_role(['reclamant']);
+        (new ReclamantController())->historique();
+        break;
+    case 'notifications':
+        require_login();
+        (new NotificationController())->index();
+        break;
+    case 'notifications_mark_read':
+        require_login();
+        (new NotificationController())->markReadAjax();
+        break;
+    case 'discussions':
+        require_login();
+        $user = current_user();
+        if ($user['role'] === 'reclamant') {
+            (new ReclamantController())->discussions();
+        } elseif ($user['role'] === 'gestionnaire' || $user['role'] === 'admin') {
+            (new GestionnaireController())->discussions();
+        }
+        break;
     case 'reclamation_detail':
         require_login();
         (new ReclamationController())->detail();

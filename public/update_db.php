@@ -26,7 +26,59 @@ try {
         $pdo->exec("UPDATE reclamations SET is_seen = 1");
         echo "All existing reclamations marked as seen (is_seen = 1).<br>";
     }
+
+    // Check if column 'priorite' exists
+    $stmt = $pdo->query("SHOW COLUMNS FROM reclamations LIKE 'priorite'");
+    if ($stmt->fetch()) {
+        echo "Column 'priorite' already exists.<br>";
+    } else {
+        $sql = "ALTER TABLE reclamations ADD COLUMN priorite VARCHAR(20) DEFAULT 'low'";
+        $pdo->exec($sql);
+        echo "Column 'priorite' added successfully.<br>";
+    }
     
+    // Create 'notifications' table logic
+    $stmt = $pdo->query("SHOW TABLES LIKE 'notifications'");
+    if ($stmt->fetch()) {
+        // Table exists, check for column 'destinataire_id' to verify schema
+        $stmtCol = $pdo->query("SHOW COLUMNS FROM notifications LIKE 'destinataire_id'");
+        if (!$stmtCol->fetch()) {
+            // Table exists but is invalid (old schema). DROP and RECREATE.
+            $pdo->exec("DROP TABLE notifications");
+            echo "Old/Invalid 'notifications' table dropped.<br>";
+            
+            // Recreate
+            $sql = "CREATE TABLE notifications (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                destinataire_id INT NOT NULL,
+                type VARCHAR(50) NOT NULL,
+                reference_id INT NOT NULL,
+                message TEXT NOT NULL,
+                lu TINYINT(1) DEFAULT 0,
+                date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (destinataire_id) REFERENCES users(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+            $pdo->exec($sql);
+            echo "Table 'notifications' recreated successfully.<br>";
+        } else {
+             echo "Table 'notifications' already exists and seems correct.<br>";
+        }
+    } else {
+        // Create fresh
+        $sql = "CREATE TABLE notifications (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            destinataire_id INT NOT NULL,
+            type VARCHAR(50) NOT NULL,
+            reference_id INT NOT NULL,
+            message TEXT NOT NULL,
+            lu TINYINT(1) DEFAULT 0,
+            date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (destinataire_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+        $pdo->exec($sql);
+        echo "Table 'notifications' created successfully.<br>";
+    }
+
     echo "Database update completed.";
     
 } catch (PDOException $e) {

@@ -12,8 +12,8 @@ class Reclamation
     public function create(array $data): int
     {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO reclamations (user_id,categorie_id,objet,description,statut) 
-             VALUES (?,?,?,?,?)'
+            'INSERT INTO reclamations (user_id,categorie_id,objet,description,statut,priorite) 
+             VALUES (?,?,?,?,?,?)'
         );
         $stmt->execute([
             $data['user_id'],
@@ -21,6 +21,7 @@ class Reclamation
             $data['objet'],
             $data['description'],
             'En attente',
+            $data['priorite'] ?? 'low',
         ]);
         return (int)$this->pdo->lastInsertId();
     }
@@ -73,7 +74,7 @@ class Reclamation
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function allFiltered(?string $statut, ?int $categorieId, ?string $dateMin = null, ?string $dateMax = null, ?int $isSeen = null): array
+    public function allFiltered(?string $statut, ?int $categorieId, ?string $dateMin = null, ?string $dateMax = null, ?int $isSeen = null, ?string $priorite = null): array
     {
         $sql = 'SELECT r.*, u.nom AS user_nom, c.nom AS categorie_nom 
                 FROM reclamations r
@@ -100,6 +101,10 @@ class Reclamation
         if ($isSeen !== null) {
             $sql .= ' AND r.is_seen = ?';
             $params[] = $isSeen;
+        }
+        if ($priorite) {
+            $sql .= ' AND r.priorite = ?';
+            $params[] = $priorite;
         }
         $sql .= ' ORDER BY r.date_soumission DESC';
         $stmt = $this->pdo->prepare($sql);

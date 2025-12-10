@@ -41,6 +41,7 @@ class ReclamantController extends BaseController
                     'categorie_id' => $categorie_id,
                     'objet' => $objet,
                     'description' => $description,
+                    'priorite' => $_POST['priorite'] ?? 'low',
                 ]);
 
                 // Upload de pièces jointes multiples
@@ -60,10 +61,49 @@ class ReclamantController extends BaseController
                     }
                 }
 
+                // Notifications aux admins et gestionnaires
+                $notifModel = new Notification();
+                $userModel = new User();
+                $admins = $userModel->findByRole('admin');
+                $gests = $userModel->findByRole('gestionnaire');
+                $recipients = array_merge($admins, $gests);
+                
+                foreach ($recipients as $recipient) {
+                    $notifModel->create(
+                        $recipient['id'],
+                        'nouvelle_reclamation',
+                        $id,
+                        "Nouvelle réclamation #$id de " . $user['nom']
+                    );
+                }
+
                 redirect('index.php?page=dashboard');
             }
         }
 
         $this->render('reclamations/create', compact('categories', 'errors'));
+    }
+    public function historique(): void
+    {
+        $user = current_user();
+        $reclamModel = new Reclamation();
+        $reclamations = $reclamModel->forUser($user['id']);
+        $this->render('reclamations/historique', compact('reclamations'));
+    }
+    public function discussions(): void
+    {
+        $user = current_user();
+        $reclamModel = new Reclamation();
+        // forUser orders by date DESC, so the first one is the latest
+        $reclamations = $reclamModel->forUser($user['id']);
+
+        if (!empty($reclamations)) {
+            // Redirect to the latest reclamation's detail
+            $latestId = $reclamations[0]['id'];
+            redirect('index.php?page=reclamation_detail&id=' . $latestId);
+        } else {
+            // No reclamations, go to history (or create)
+            redirect('index.php?page=historique');
+        }
     }
 }

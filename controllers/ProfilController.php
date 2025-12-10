@@ -30,6 +30,28 @@ class ProfilController extends BaseController
                 } else {
                     $error = 'Les mots de passe ne correspondent pas.';
                 }
+
+            } elseif (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
+                $file = $_FILES['avatar'];
+                $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                $allowed = ['jpg', 'jpeg', 'png', 'gif'];
+                
+                if (in_array($ext, $allowed)) {
+                    $newName = 'user_' . $user['id'] . '_' . time() . '.' . $ext;
+                    $uploadDir = __DIR__ . '/../public/uploads/avatars/';
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0777, true);
+                    }
+                    if (move_uploaded_file($file['tmp_name'], $uploadDir . $newName)) {
+                        $userModel->updateAvatar($user['id'], $newName);
+                        $_SESSION['user']['avatar'] = $newName; // Mise à jour session pour affichage immédiat
+                        $message = 'Photo de profil mise à jour.';
+                    } else {
+                        $error = 'Erreur lors de l\'upload de l\'image.';
+                    }
+                } else {
+                    $error = 'Format invalide. Utilisez JPG, PNG ou GIF.';
+                }
             }
         }
 

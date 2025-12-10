@@ -37,12 +37,13 @@ class GestionnaireController extends BaseController
         $dateMin = $_GET['date_min'] ?? null;
         $dateMax = $_GET['date_max'] ?? null;
         $isSeen = isset($_GET['is_seen']) ? (int)$_GET['is_seen'] : null;
+        $priorite = $_GET['priorite'] ?? null;
 
         $reclamModel = new Reclamation();
         $catModel = new Categorie();
 
         $categories = $catModel->all();
-        $reclamations = $reclamModel->allFiltered($statut, $categorieId, $dateMin, $dateMax, $isSeen);
+        $reclamations = $reclamModel->allFiltered($statut, $categorieId, $dateMin, $dateMax, $isSeen, $priorite);
 
         // Si on consulte les notifications (is_seen=0) d'un statut particulier, on les marque comme vues
         // mais SEULEMENT après avoir récupéré la liste (pour que l'utilisateur voit ce qu'il vient de cliquer)
@@ -62,9 +63,29 @@ class GestionnaireController extends BaseController
             'statut', 
             'categorieId', 
             'dateMin', 
-            'dateMax', 
+            'dateMax',
+            'priorite',
             'statusData', 
             'categoryData'
         ));
+    }
+
+    public function discussions(): void
+    {
+        $reclamModel = new Reclamation();
+        // Pour un gestionnaire, on veut peut-être la dernière réclamation TOUTE confondue ?
+        // ou celle qui a une activité récente. 
+        // Par défaut: la dernière soumise (plus simple).
+        // On utilise allWithCategorie qui trie par date DESC.
+        $reclamations = $reclamModel->allWithCategorie();
+
+        if (!empty($reclamations)) {
+            // Redirect to the latest reclamation's detail
+            $latestId = $reclamations[0]['id'];
+            redirect('index.php?page=reclamation_detail&id=' . $latestId);
+        } else {
+            // Pas de réclamations, on redirige vers la liste
+            redirect('index.php?page=reclamations');
+        }
     }
 }
