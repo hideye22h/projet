@@ -81,6 +81,15 @@ if (in_array($currentPage, ['discussions', 'reclamation_detail'])) {
                             </li>
                         <?php endif; ?>
 
+                        <?php if ($user['role'] === 'gestionnaire'): ?>
+                            <li class="nav-item">
+                                <a href="<?= BASE_URL ?>index.php?page=discussions" class="nav-link <?= ($activeMenu === 'discussions') ? 'active' : '' ?>">
+                                    <i class="fa-regular fa-comments"></i>
+                                    <span>Discussions</span>
+                                </a>
+                            </li>
+                        <?php endif; ?>
+
                         <?php if ($user['role'] === 'admin'): ?>
                             <li class="nav-item">
                                 <a href="<?= BASE_URL ?>index.php?page=admin_users" class="nav-link <?= ($activeMenu === 'admin_users') ? 'active' : '' ?>">
@@ -153,7 +162,14 @@ if (in_array($currentPage, ['discussions', 'reclamation_detail'])) {
                                         </div>
                                     <?php else: ?>
                                         <?php foreach ($latestNotifs as $n): ?>
-                                            <a href="<?= BASE_URL ?>index.php?page=reclamation_detail&id=<?= $n['reference_id'] ?>" class="notification-item <?= !$n['lu'] ? 'unread' : '' ?>">
+                                            <?php 
+                                            // Determine Link based on Role
+                                            $link = 'index.php?page=reclamation_detail&id=' . $n['reference_id'];
+                                            if ($user['role'] === 'admin') {
+                                                $link = 'index.php?page=reclamations'; // Redirect Admin to List
+                                            }
+                                            ?>
+                                            <a href="<?= BASE_URL . $link ?>" class="notification-item <?= !$n['lu'] ? 'unread' : '' ?>">
                                                 <div class="icon-circle">
                                                     <?php if ($n['type'] === 'nouveau_message'): ?>
                                                         <i class="fa-regular fa-comment-dots text-primary"></i>

@@ -37,11 +37,12 @@ class ReclamationController extends BaseController
                 // Notification Logic
                 $notifModel = new Notification();
                 // Si c'est l'auteur de la réclamation qui écrit -> Notifier les admins/gestionnaires
+                // Si c'est l'auteur de la réclamation qui écrit -> Notifier les gestionnaires (Admins exclus sur demande)
                 if ((int)$user['id'] === (int)$reclamation['user_id']) {
                     $userModel = new User();
-                    $admins = $userModel->findByRole('admin');
+                    // $admins = $userModel->findByRole('admin'); // Removed: Admin notified only on creation
                     $gests = $userModel->findByRole('gestionnaire');
-                    $recipients = array_merge($admins, $gests);
+                    $recipients = $gests; // Notification sends only to Managers
                     foreach ($recipients as $recipient) {
                         $notifModel->create($recipient['id'], 'nouveau_message', $id, "Nouveau message sur réclamation #$id");
                     }

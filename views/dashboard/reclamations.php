@@ -161,12 +161,28 @@
                         </td>
 
                         <td class="text-end">
-                            <a href="<?= BASE_URL ?>../public/imprimer_rapport.php?id=<?= $r['id'] ?>" target="_blank"
-                               class="btn btn-sm btn-primary rounded-circle shadow-sm text-white"
-                               title="Imprimer le rapport"
-                               style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; background-color: var(--reclam-blue); border:none;">
-                                <i class="fa-solid fa-print"></i>
-                            </a>
+                            <?php 
+                            // Check user role via global or session if not passed directly
+                            $currentUserRole = $_SESSION['user']['role'] ?? ''; 
+                            ?>
+                            
+                            <?php if ($currentUserRole === 'gestionnaire'): ?>
+                                <!-- Agent: Link to Details (Discussion) -->
+                                <a href="<?= BASE_URL ?>index.php?page=reclamation_detail&id=<?= $r['id'] ?>" 
+                                   class="btn btn-sm btn-light text-primary rounded-circle shadow-sm"
+                                   title="Voir la discussion"
+                                   style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            <?php else: ?>
+                                <!-- Admin: Print Report -->
+                                <a href="<?= BASE_URL ?>../public/imprimer_rapport.php?id=<?= $r['id'] ?>" target="_blank"
+                                   class="btn btn-sm btn-primary rounded-circle shadow-sm text-white"
+                                   title="Imprimer le rapport"
+                                   style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; background-color: var(--reclam-blue); border:none;">
+                                    <i class="fa-solid fa-print"></i>
+                                </a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
